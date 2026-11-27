@@ -4,18 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ebook – Dechatorn | สารบัญ</title>
+<script>
+try{var t=localStorage.getItem('ebook-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+</script>
 <style>
-:root{color-scheme:light dark}
-body{max-width:720px;margin:0 auto;padding:24px 16px 48px;font-family:"Sarabun","Noto Sans Thai","Thonburi","Leelawadee UI",system-ui,sans-serif;font-size:18px;line-height:1.6}
+:root{--bg:#ffffff;--text:#1b1f27;--muted:#5a6272;--line:#c9ced8;--link:#0b5cad;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--text:#e6e9ef;--muted:#a3adbf;--line:#394152;--link:#8ec1f5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171d;--text:#e6e9ef;--muted:#a3adbf;--line:#394152;--link:#8ec1f5;color-scheme:dark}
+body{max-width:720px;margin:0 auto;padding:24px 16px 48px;background:var(--bg);color:var(--text);font-family:"Sarabun","Noto Sans Thai","Thonburi","Leelawadee UI",system-ui,sans-serif;font-size:18px;line-height:1.6}
+a{color:var(--link)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h1{margin:0 0 4px}
-h2{margin:32px 0 8px;padding-bottom:4px;border-bottom:1px solid;font-size:1.25rem}
+button{flex:none;min-height:44px;padding:6px 14px;font:inherit;font-size:.9rem;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h2{margin:32px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line);font-size:1.25rem}
 ol{margin:0;padding-left:1.6em}
 li{padding:6px 0}
-small{display:block;opacity:.7}
+small{display:block;color:var(--muted)}
 </style>
 </head>
 <body>
+<div class="top">
 <h1>Ebook – Dechatorn</h1>
+<button id="theme" type="button" hidden></button>
+</div>
 <p>สารบัญ 7 เล่ม</p>
 <h2>1. Developer</h2>
 <ol>
@@ -36,5 +48,14 @@ small{display:block;opacity:.7}
 <ol>
 <li><a href="%E0%B8%9C%E0%B8%B1%E0%B8%81%E0%B9%84%E0%B8%89%E0%B9%82%E0%B8%94%E0%B9%82%E0%B8%9B%E0%B8%99%E0%B8%B4%E0%B8%84.pdf">ผักไฉโดโปนิค</a> <small>PDF · 44 หน้า · 31.2 MB</small></li>
 </ol>
+<script>
+(function(){
+var root=document.documentElement,b=document.getElementById('theme');
+function cur(){var t=root.getAttribute('data-theme');if(t)return t;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function label(){b.textContent=cur()==='dark'?'☀ โหมดกลางวัน':'🌙 โหมดมืด';}
+b.hidden=false;label();
+b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('ebook-theme',n);}catch(e){}label();});
+})();
+</script>
 </body>
 </html>
