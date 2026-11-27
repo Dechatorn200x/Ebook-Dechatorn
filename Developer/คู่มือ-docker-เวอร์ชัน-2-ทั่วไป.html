@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือ Docker ทั่วไป</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Prompt:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg:#020617; --sheet:#0f172a; --card:#020617; --inner:#0f172a; --line:#1e293b;
+  --text:#f1f5f9; --soft:#cbd5e1; --mute:#94a3b8;
+  --accent:#38bdf8; --accent-bg:rgba(14,165,233,.12); --accent-line:rgba(14,165,233,.35); --on-accent:#082f49;
+  --ok:#34d399; --ok-bg:rgba(16,185,129,.12); --ok-line:rgba(16,185,129,.35);
+  --warn:#fbbf24; --warn-bg:rgba(245,158,11,.12); --warn-line:rgba(245,158,11,.35);
+  --bad:#f87171; --bad-bg:rgba(239,68,68,.12); --bad-line:rgba(239,68,68,.4);
+}
+:root[data-theme="light"] {
+  --bg:#f1f5f9; --sheet:#ffffff; --card:#f8fafc; --inner:#ffffff; --line:#e2e8f0;
+  --text:#0f172a; --soft:#334155; --mute:#475569;
+  --accent:#0369a1; --accent-bg:#e0f2fe; --accent-line:#7dd3fc; --on-accent:#ffffff;
+  --ok:#047857; --ok-bg:#d1fae5; --ok-line:#6ee7b7;
+  --warn:#92400e; --warn-bg:#fef3c7; --warn-line:#fcd34d;
+  --bad:#b91c1c; --bad-bg:#fee2e2; --bad-line:#fca5a5;
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; padding:24px 16px 56px; background:var(--bg); color:var(--text); font:400 15px/1.7 'Prompt',sans-serif; }
+.wrap { max-width:1280px; margin:auto; }
+.bar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; background:var(--sheet); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:16px; }
+.bar strong { font-size:15px; font-weight:600; }
+.bar small { display:block; color:var(--mute); font-size:12px; }
+.bar nav { display:flex; gap:8px; flex-wrap:wrap; }
+button { font:500 13px 'Prompt',sans-serif; color:var(--text); background:var(--line); border:0; border-radius:8px; padding:8px 12px; cursor:pointer; }
+button.primary { background:var(--accent); color:var(--on-accent); }
+main { background:var(--sheet); border:1px solid var(--line); border-radius:18px; padding:clamp(18px,4vw,44px); }
+header { border-bottom:1px solid var(--line); padding-bottom:24px; margin-bottom:24px; }
+.tag { display:inline-block; font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-bg); border:1px solid var(--accent-line); padding:3px 12px; border-radius:99px; }
+h1 { font-size:clamp(28px,5vw,46px); line-height:1.2; font-weight:800; margin:12px 0 8px; letter-spacing:-.01em; }
+h1 span { color:var(--mute); font-weight:300; }
+header p { color:var(--mute); margin:0; max-width:760px; }
+.toc { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-bottom:28px; }
+.toc a { display:block; text-decoration:none; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; font-size:13px; font-weight:500; }
+.toc b { display:block; color:var(--accent); font-size:11px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:clamp(16px,2.5vw,26px); margin-bottom:22px; scroll-margin-top:12px; }
+h2 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:19px; font-weight:700; margin:0 0 4px; }
+h2 em { font-style:normal; font-size:12px; background:var(--accent); color:var(--on-accent); padding:2px 9px; border-radius:6px; }
+.lead { color:var(--mute); margin:0 0 16px; font-size:14px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; }
+.box { background:var(--inner); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+.box h3 { margin:0 0 6px; font-size:15px; font-weight:600; color:var(--accent); }
+.box p { margin:0 0 8px; font-size:14px; color:var(--soft); }
+.box p:last-child { margin-bottom:0; }
+.like { font-size:13px; color:var(--mute); }
+pre.cmd { position:relative; margin:8px 0; padding:10px 58px 10px 12px; background:var(--ok-bg); border:1px solid var(--ok-line); border-radius:8px; color:var(--ok); font:600 13px/1.6 'Fira Code',monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre.cmd.bad { background:var(--bad-bg); border-color:var(--bad-line); color:var(--bad); padding-right:12px; }
+pre.cmd.warn { background:var(--warn-bg); border-color:var(--warn-line); color:var(--warn); }
+pre.cmd button { position:absolute; top:6px; right:6px; padding:3px 8px; font-size:11px; }
+pre.cmd.file { white-space:pre; overflow-x:auto; overflow-wrap:normal; }
+code { font:600 .92em 'Fira Code',monospace; color:var(--accent); overflow-wrap:anywhere; }
+.note { border-radius:10px; padding:12px 14px; font-size:14px; margin:14px 0 0; border:1px solid var(--accent-line); background:var(--accent-bg); color:var(--soft); }
+.note.warn { border-color:var(--warn-line); background:var(--warn-bg); }
+.note.bad { border-color:var(--bad-line); background:var(--bad-bg); }
+.note b { color:var(--text); }
+.tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+table { width:100%; border-collapse:collapse; font-size:14px; min-width:560px; }
+th,td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+th { color:var(--mute); font-weight:500; background:var(--inner); }
+tr:last-child td { border-bottom:0; }
+.pill { display:inline-block; white-space:nowrap; font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; }
+.safe { color:var(--ok); background:var(--ok-bg); } .care { color:var(--warn); background:var(--warn-bg); } .stop { color:var(--bad); background:var(--bad-bg); }
+footer { color:var(--mute); font-size:13px; margin-top:18px; }
+@media (max-width:600px) { body { padding:12px 16px 40px; } .bar nav { width:100%; } }
+@media print {
+  @page { size:A3; margin:12mm; }
+  :root { --bg:#fff; --sheet:#fff; --card:#fff; --inner:#fff; --line:#cbd5e1; --text:#000; --soft:#1e293b; --mute:#475569; --accent:#075985; --accent-bg:#fff; --on-accent:#fff; --ok:#065f46; --ok-bg:#fff; --warn:#92400e; --warn-bg:#fff; --bad:#b91c1c; --bad-bg:#fff; }
+  body { padding:0; } .bar, pre.cmd button { display:none; } main { border:0; padding:0; } section { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div><strong>คู่มือ Docker เวอร์ชัน 2 สำหรับใช้งานทั่วไป</strong><small>ภาษาไทยจากศูนย์ · ใช้ได้กับทุกโปรเจกต์</small></div>
+    <nav><button class="primary" onclick="window.print()">พิมพ์ / บันทึก PDF (A3)</button><button onclick="toggleTheme()">สลับสว่าง / มืด</button></nav>
+  </div>
+
+  <main>
+    <header>
+      <span class="tag">เวอร์ชัน 2 · ใช้งานทั่วไป</span>
+      <h1>Docker <span>คู่มือสำหรับผู้เริ่มต้น</span></h1>
+      <p>อ่านได้แม้ไม่เคยเขียนโปรแกรม เรียนตั้งแต่ติดตั้ง รันกล่องแรก เก็บข้อมูล สร้างอิมเมจ ไปจนถึงแก้ปัญหา คำสั่งสีเขียวกดคัดลอกได้ คำสั่งสีแดงไม่มีปุ่มคัดลอก เพราะลบข้อมูลได้</p>
+    </header>
+
+    <div class="toc">
+      <a href="#ch1"><b>บทที่ 1</b>Docker คืออะไร</a>
+      <a href="#ch2"><b>บทที่ 2</b>ติดตั้ง</a>
+      <a href="#ch3"><b>บทที่ 3</b>รันกล่องแรก</a>
+      <a href="#ch4"><b>บทที่ 4</b>คำสั่งประจำวัน</a>
+      <a href="#ch5"><b>บทที่ 5</b>เก็บข้อมูล</a>
+      <a href="#ch6"><b>บทที่ 6</b>Dockerfile</a>
+      <a href="#ch7"><b>บทที่ 7</b>Compose</a>
+      <a href="#ch8"><b>บทที่ 8</b>ดูว่าเกิดอะไร</a>
+      <a href="#ch9"><b>บทที่ 9</b>เคลียร์พื้นที่</a>
+      <a href="#ch10"><b>บทที่ 10</b>แก้ปัญหา</a>
+      <a href="#ch11"><b>บทที่ 11</b>ความปลอดภัย</a>
+    </div>
+
+    <section id="ch1">
+      <h2><em>บทที่ 1</em>Docker คืออะไร</h2>
+      <p class="lead">โปรแกรมที่รันแอปในกล่องแยก พร้อมของที่แอปต้องใช้ จึงย้ายไปเครื่องอื่นได้ง่ายขึ้น และลดปัญหา "เครื่องฉันรันได้ แต่เครื่องคุณรันไม่ได้"</p>
+      <div class="grid">
+        <div class="box"><h3>Image (อิมเมจ)</h3><p>แม่แบบที่มีแอปและของที่แอปต้องใช้ แต่ยังไม่ทำงาน</p><p class="like">เหมือนสูตรอาหารพร้อมวัตถุดิบครบชุด</p></div>
+        <div class="box"><h3>Container (คอนเทนเนอร์)</h3><p>กล่องที่ทำงานจริงจากอิมเมจ สร้างได้หลายกล่องจากอิมเมจเดียว</p><p class="like">เหมือนอาหารแต่ละจานที่ทำจากสูตรเดียวกัน</p></div>
+        <div class="box"><h3>Volume (วอลุ่ม)</h3><p>ที่เก็บข้อมูลถาวรนอกกล่อง ลบกล่องแล้วข้อมูลยังอยู่ ถ้าไม่ได้สั่งลบ volume</p><p class="like">เหมือนตู้เก็บเอกสารแยกจากโต๊ะทำงาน</p></div>
+        <div class="box"><h3>Port (พอร์ต)</h3><p>ประตูเชื่อมเครื่องเรากับกล่อง <code>8080:80</code> คือประตู 8080 ของเครื่องต่อไปยังประตู 80 ของกล่อง</p><p class="like">เหมือนเลขห้องในอาคาร</p></div>
+        <div class="box"><h3>Registry (รีจิสทรี)</h3><p>คลังเก็บอิมเมจให้ดาวน์โหลด เช่น Docker Hub</p><p class="like">เหมือนร้านรวมสูตรอาหาร ซึ่งต้องเลือกจากเจ้าที่เชื่อถือได้</p></div>
+        <div class="box"><h3>ต่างจาก Virtual Machine อย่างไร</h3><p>VM จำลองคอมพิวเตอร์ทั้งเครื่อง ส่วนกล่อง Docker ใช้แกนระบบปฏิบัติการร่วมกัน จึงมักเบาและเปิดเร็วกว่า</p></div>
+      </div>
+    </section>
+
+    <section id="ch2">
+      <h2><em>บทที่ 2</em>ติดตั้ง</h2>
+      <p class="lead">เลือกตามเครื่องของคุณ ถ้าเป็นเครื่องบริษัท ให้ถามผู้ดูแลก่อน</p>
+      <div class="grid">
+        <div class="box"><h3>Windows และ macOS</h3><p>ติดตั้ง Docker Desktop จาก <code>docs.docker.com/desktop</code> แล้วเปิดโปรแกรมก่อนใช้คำสั่ง</p><p class="like">องค์กรขนาดใหญ่อาจต้องซื้อสิทธิ์ใช้งาน ตรวจเงื่อนไขล่าสุดบนเว็บ Docker</p></div>
+        <div class="box"><h3>Ubuntu</h3><pre class="cmd">sudo apt update
+sudo apt install -y docker.io
+sudo usermod -aG docker $USER</pre><p class="like">จากนั้นล็อกเอาต์หรือรีสตาร์ตเครื่อง</p></div>
+        <div class="box"><h3>Linux อื่น ๆ</h3><p>ทำตามวิธีของระบบคุณที่ <code>docs.docker.com/engine/install</code></p><p class="like">ถ้าต้องการ Compose ให้ติดตั้งส่วนเสริมตามคู่มือของระบบนั้น</p></div>
+      </div>
+      <h3 style="margin:16px 0 0;font-size:15px">ตรวจว่าใช้ได้</h3>
+      <pre class="cmd">docker --version
+docker run --rm hello-world</pre>
+      <p class="like">ควรเห็น <code>Hello from Docker!</code> คำว่า <code>--rm</code> คือจบแล้วลบกล่องทิ้ง</p>
+    </section>
+
+    <section id="ch3">
+      <h2><em>บทที่ 3</em>รันกล่องแรก</h2>
+      <p class="lead">ทดลองเปิดเว็บเซิร์ฟเวอร์ nginx แล้วปิดและลบให้เรียบร้อย ถ้าประตู 8080 ไม่ว่าง ให้เปลี่ยนเป็นเลขอื่น</p>
+      <div class="grid">
+        <div class="box"><h3>1. เปิดกล่อง</h3><pre class="cmd">docker run -d -p 127.0.0.1:8080:80 --name my-web nginx:alpine</pre><p class="like"><code>-d</code> ทำงานเบื้องหลัง · <code>127.0.0.1</code> เปิดให้เครื่องนี้เท่านั้น · <code>--name</code> ตั้งชื่อกล่อง</p></div>
+        <div class="box"><h3>2. เปิดดู</h3><p>เปิดเบราว์เซอร์ไปที่ <code>http://localhost:8080</code></p><p class="like">ควรเห็นหน้า Welcome to nginx!</p></div>
+        <div class="box"><h3>3. ปิดและลบ</h3><pre class="cmd">docker stop my-web
+docker rm my-web</pre><p class="like">อิมเมจยังอยู่ ครั้งหน้าไม่ต้องดาวน์โหลดใหม่</p></div>
+      </div>
+    </section>
+
+    <section id="ch4">
+      <h2><em>บทที่ 4</em>คำสั่งประจำวัน</h2>
+      <p class="lead">แทน <code>ชื่อกล่อง</code> ด้วยชื่อในคอลัมน์ NAMES ของ <code>docker ps</code></p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>อยากทำอะไร</th><th>คำสั่ง</th></tr></thead>
+        <tbody>
+          <tr><td>ดูกล่องที่ทำงานอยู่</td><td><code>docker ps</code></td></tr>
+          <tr><td>ดูทุกกล่อง รวมที่ปิดอยู่</td><td><code>docker ps -a</code></td></tr>
+          <tr><td>ดูอิมเมจที่โหลดไว้</td><td><code>docker images</code></td></tr>
+          <tr><td>ดาวน์โหลดอิมเมจ</td><td><code>docker pull nginx:alpine</code></td></tr>
+          <tr><td>ปิด / เปิด / เริ่มใหม่</td><td><code>docker stop ชื่อกล่อง</code> · <code>docker start ชื่อกล่อง</code> · <code>docker restart ชื่อกล่อง</code></td></tr>
+          <tr><td>ลบกล่องที่ปิดแล้ว</td><td><code>docker rm ชื่อกล่อง</code></td></tr>
+          <tr><td>ลบอิมเมจที่ไม่ได้ใช้</td><td><code>docker rmi ชื่ออิมเมจ</code></td></tr>
+          <tr><td>เข้าไปพิมพ์คำสั่งในกล่อง</td><td><code>docker exec -it ชื่อกล่อง sh</code> พิมพ์ <code>exit</code> เพื่อออก</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="ch5">
+      <h2><em>บทที่ 5</em>เก็บข้อมูลไม่ให้หาย</h2>
+      <p class="lead">ของที่เขียนในกล่องจะหายเมื่อลบกล่อง ข้อมูลสำคัญจึงต้องเก็บไว้นอกกล่อง</p>
+      <div class="grid">
+        <div class="box"><h3>Volume: ให้ Docker ดูแลที่เก็บ</h3><pre class="cmd">docker volume create my-data
+docker run --rm -v my-data:/data alpine ls /data</pre><p class="like">เหมาะกับข้อมูลฐานข้อมูล</p></div>
+        <div class="box"><h3>Bind mount: ใช้โฟลเดอร์ในเครื่อง</h3><pre class="cmd">docker run --rm -v "$PWD":/app alpine ls /app</pre><p class="like">เหมาะกับไฟล์ที่กำลังแก้ กล่องเห็นและอาจแก้ไฟล์จริงในโฟลเดอร์นั้นได้ <code>$PWD</code> ใช้ได้ใน Linux และ macOS</p></div>
+      </div>
+      <div class="note warn"><b>ข้อควรรู้:</b> volume ไม่ใช่ข้อมูลสำรอง ถ้าเครื่องเสียหรือสั่งลบ ข้อมูลก็หาย ข้อมูลสำคัญต้องสำรองแยกไว้ และทดลองกู้คืนด้วย</div>
+    </section>
+
+    <section id="ch6">
+      <h2><em>บทที่ 6</em>สร้างอิมเมจเองด้วย Dockerfile</h2>
+      <p class="lead">Dockerfile คือสูตรทีละขั้น ตัวอย่างนี้เป็นแอป Node.js ที่มี <code>package-lock.json</code> และเริ่มจาก <code>server.js</code> โปรเจกต์อื่นต้องปรับตามจริง</p>
+      <div class="grid">
+        <div class="box"><h3>ไฟล์ Dockerfile</h3><pre class="cmd">FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+USER node
+CMD ["node", "server.js"]</pre></div>
+        <div class="box"><h3>ไฟล์ .dockerignore</h3><pre class="cmd">node_modules
+.git
+.env*</pre><p class="like">กันไฟล์ที่ไม่จำเป็นและรหัสลับติดเข้าไปในอิมเมจ</p></div>
+        <div class="box"><h3>สร้างและรัน</h3><pre class="cmd">docker build -t my-app:1.0 .
+docker run --rm -p 127.0.0.1:3000:3000 my-app:1.0</pre><p class="like">เลข <code>3000</code> ต้องตรงกับประตูที่แอปใช้จริง</p></div>
+      </div>
+    </section>
+
+    <section id="ch7">
+      <h2><em>บทที่ 7</em>รันหลายกล่องด้วย Compose</h2>
+      <p class="lead">จดว่าต้องมีกล่องอะไรบ้างไว้ในไฟล์เดียว แล้วเปิดปิดพร้อมกัน เช่น แอปกับฐานข้อมูล ตรวจว่ามีเครื่องมือด้วย <code>docker compose version</code></p>
+      <div class="grid">
+        <div class="box"><h3>ไฟล์ compose.yaml</h3><pre class="cmd file">services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?ต้องตั้ง DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:</pre></div>
+        <div class="box"><h3>ไฟล์ .env (ห้ามขึ้น git)</h3><pre class="cmd">DB_PASSWORD=เปลี่ยนเป็นรหัสของคุณ</pre><p class="like">เพิ่ม <code>.env</code> ใน <code>.gitignore</code> ก่อน commit</p></div>
+        <div class="box"><h3>ใช้งาน</h3><pre class="cmd">docker compose up -d
+docker compose ps
+docker compose logs -f db
+docker compose down</pre><p class="like"><code>down</code> ลบกล่อง แต่เก็บ volume ไว้</p></div>
+      </div>
+      <div class="note bad"><b>ระวัง:</b> เติม <code>-v</code> แล้วข้อมูลใน volume ของชุดนี้จะถูกลบด้วย
+        <pre class="cmd bad">docker compose down -v</pre></div>
+    </section>
+
+    <section id="ch8">
+      <h2><em>บทที่ 8</em>ดูว่าเกิดอะไรขึ้น</h2>
+      <p class="lead">ดูก่อนลบหรือเปิดใหม่ เพราะหลักฐานอาจหาย</p>
+      <div class="grid">
+        <div class="box"><h3>อ่านบันทึกล่าสุด</h3><pre class="cmd">docker logs --tail 100 ชื่อกล่อง</pre></div>
+        <div class="box"><h3>ดูบันทึกแบบสด</h3><pre class="cmd">docker logs -f ชื่อกล่อง</pre><p class="like">กด Ctrl + C เพื่อเลิกดู</p></div>
+        <div class="box"><h3>ดูการใช้ CPU และ RAM</h3><pre class="cmd">docker stats --no-stream</pre></div>
+      </div>
+      <div class="note warn"><b>ก่อนส่งบันทึกให้คนอื่น:</b> ตรวจและลบรหัส กุญแจ และข้อมูลส่วนตัวออกก่อน</div>
+    </section>
+
+    <section id="ch9">
+      <h2><em>บทที่ 9</em>เคลียร์พื้นที่</h2>
+      <p class="lead">ดูขนาดก่อน แล้วเลือกวิธีที่เบาที่สุดที่แก้ปัญหาได้</p>
+      <pre class="cmd">docker system df</pre>
+      <div class="tablewrap"><table>
+        <thead><tr><th>ระดับ</th><th>คำสั่ง</th><th>ผล</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill safe">เบา</span></td><td><code>docker image prune</code></td><td>ลบอิมเมจไร้ชื่อที่ไม่ได้ใช้</td></tr>
+          <tr><td><span class="pill care">ระวัง</span></td><td><code>docker system prune</code></td><td>ลบกล่องที่ปิดอยู่ เครือข่ายที่ไม่ได้ใช้ และของค้าง</td></tr>
+          <tr><td><span class="pill care">ระวัง</span></td><td><code>docker system prune -a</code></td><td>ลบอิมเมจที่ไม่ได้ใช้เพิ่ม ครั้งหน้าต้องดาวน์โหลดใหม่</td></tr>
+          <tr><td><span class="pill stop">ลบข้อมูล</span></td><td><code>docker volume rm ชื่อ</code></td><td><b>ลบข้อมูลใน volume ถาวร</b> ตรวจว่าสำรองแล้วก่อนทำ</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>ก่อนตอบ y:</b> อ่านข้อความที่ระบบถามทุกครั้ง ถ้าไม่แน่ใจให้ตอบ <code>n</code></div>
+    </section>
+
+    <section id="ch10">
+      <h2><em>บทที่ 10</em>แก้ปัญหาที่พบบ่อย</h2>
+      <p class="lead">อ่านข้อความผิดพลาดให้ครบก่อน แล้วค้นจากข้อความนั้น</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>อาการ</th><th>สาเหตุที่พบบ่อย</th><th>วิธีแก้</th></tr></thead>
+        <tbody>
+          <tr><td><code>permission denied ... docker.sock</code></td><td>Linux: บัญชียังไม่ได้สิทธิ์ใช้ Docker</td><td>เพิ่มบัญชีเข้ากลุ่ม docker แล้วล็อกเอาต์หรือรีสตาร์ต</td></tr>
+          <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker ยังไม่ทำงาน</td><td>Windows, macOS: เปิด Docker Desktop · Linux: <code>sudo systemctl start docker</code></td></tr>
+          <tr><td><code>port is already allocated</code></td><td>ประตูถูกใช้อยู่</td><td>หากล่องที่ใช้ด้วย <code>docker ps</code> หรือเปลี่ยนเลขประตูฝั่งเครื่อง</td></tr>
+          <tr><td><code>name is already in use</code></td><td>มีกล่องชื่อนี้อยู่แล้ว</td><td>ดูด้วย <code>docker ps -a</code> แล้วเปลี่ยนชื่อ หรือลบกล่องเก่าถ้าแน่ใจว่าไม่ใช้</td></tr>
+          <tr><td>กล่องเปิดแล้วปิดเองทันที</td><td>แอปในกล่องมีปัญหา</td><td>อ่าน <code>docker logs ชื่อกล่อง</code></td></tr>
+          <tr><td><code>no space left on device</code></td><td>ดิสก์เต็ม</td><td>ดู <code>docker system df</code> แล้วทำตามบทที่ 9</td></tr>
+          <tr><td>เปิด localhost ไม่ขึ้น</td><td>กล่องไม่ทำงาน หรือประตูผิด</td><td>ดูคอลัมน์ PORTS ใน <code>docker ps</code> และอ่านบันทึก</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="ch11">
+      <h2><em>บทที่ 11</em>ความปลอดภัย</h2>
+      <p class="lead">6 ข้อที่ควรทำเป็นนิสัย</p>
+      <div class="grid">
+        <div class="box"><h3>ใช้อิมเมจจากแหล่งที่เชื่อถือได้</h3><p>เลือกอิมเมจทางการหรือผู้พัฒนาที่ตรวจสอบได้ อย่ารันคำสั่งจากเว็บโดยไม่อ่าน</p></div>
+        <div class="box"><h3>ระบุเวอร์ชัน</h3><p>ใช้ <code>postgres:17</code> แทน <code>latest</code> เพื่อไม่ให้เวอร์ชันเปลี่ยนเองโดยไม่รู้ตัว และอัปเดตเป็นระยะ</p></div>
+        <div class="box"><h3>ห้ามใส่รหัสลับในอิมเมจ</h3><p>อย่าใส่รหัสใน Dockerfile หรือ git เพราะอาจถูกดึงกลับออกมาได้ ใช้ตัวแปรสภาพแวดล้อมหรือระบบจัดการรหัสลับ</p></div>
+        <div class="box"><h3>เปิดประตูเท่าที่จำเป็น</h3><p>ใช้ <code>127.0.0.1:8080:80</code> เมื่อใช้แค่ในเครื่อง ถ้าเขียน <code>8080:80</code> คนอื่นในเครือข่ายอาจเข้าถึงได้ และบน Linux อาจข้ามกฎไฟร์วอลล์ที่ตั้งไว้</p></div>
+        <div class="box"><h3>ระวังสิทธิ์กลุ่ม docker</h3><p>บน Linux บัญชีในกลุ่มนี้มีอำนาจใกล้เคียงผู้ดูแลเครื่อง ให้เฉพาะคนที่ไว้ใจ และอย่าแชร์ docker socket ให้กล่องที่ไม่จำเป็น</p></div>
+        <div class="box"><h3>ไม่รันเป็น root ถ้าไม่จำเป็น</h3><p>ใช้คำสั่ง <code>USER</code> ใน Dockerfile เพื่อจำกัดความเสียหายถ้าแอปถูกเจาะ</p></div>
+      </div>
+      <div class="note"><b>อ่านต่อ:</b> เอกสารทางการอยู่ที่ <code>docs.docker.com</code> ถ้าคู่มือนี้กับเอกสารทางการไม่ตรงกัน ให้ยึดเอกสารทางการ</div>
+    </section>
+
+    <footer>เวอร์ชัน 2 สำหรับใช้งานทั่วไป · ปรับปรุงล่าสุด 3 พ.ย. 2026 · ก่อนใช้กับงานจริงควรทดลองในเครื่องทดสอบก่อน</footer>
+  </main>
+</div>
+<script>
+function toggleTheme() {
+  var root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('docker-guide-v2-theme', root.dataset.theme); } catch (e) {}
+}
+try {
+  var saved = localStorage.getItem('docker-guide-v2-theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+} catch (e) {}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  var area = document.createElement('textarea');
+  area.value = text; document.body.appendChild(area); area.select();
+  document.execCommand('copy'); area.remove();
+  return Promise.resolve();
+}
+document.querySelectorAll('pre.cmd:not(.bad)').forEach(function (block) {
+  var text = block.textContent;
+  var button = document.createElement('button');
+  button.type = 'button'; button.textContent = 'คัดลอก';
+  button.setAttribute('aria-label', 'คัดลอกคำสั่ง ' + text);
+  button.onclick = function () {
+    copyText(text).then(function () { button.textContent = 'แล้ว'; setTimeout(function () { button.textContent = 'คัดลอก'; }, 1200); });
+  };
+  block.appendChild(button);
+});
+</script>
+</body>
+</html>
